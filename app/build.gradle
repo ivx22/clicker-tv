@@ -1,0 +1,56 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Release key lives outside the repo (~/.android/hush-release.properties, or HUSH_SIGNING=<file>).
+// Without it, release builds are signed with the local debug key.
+def signingFile = new File(System.getenv('HUSH_SIGNING') ?: "${System.getProperty('user.home')}/.android/hush-release.properties")
+def signing = new Properties()
+if (signingFile.exists()) signingFile.withInputStream { signing.load(it) }
+
+android {
+    namespace 'tv.clicker'
+    compileSdk 35
+
+    signingConfigs {
+        release {
+            if (signingFile.exists()) {
+                storeFile file(signing['storeFile'])
+                storePassword signing['storePassword']
+                keyAlias signing['keyAlias']
+                keyPassword signing['keyPassword']
+            }
+        }
+    }
+
+    defaultConfig {
+        applicationId 'tv.clicker'
+        minSdk 33          // Android 13+
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingFile.exists() ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+}

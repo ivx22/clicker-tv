@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Clicker"><meta name="theme-color" content="#17191f">
+<link rel="apple-touch-icon" href="/icon.png"><link rel="icon" href="/icon.png"><title>Clicker</title>
+<style>
+:root{--bg:#17191f;--key:#262a33;--down:#3a404d;--ink:#f2efe9;--soft:#a5a8b1;--hot:#ff7a45}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px -apple-system,system-ui,sans-serif;overscroll-behavior:none}
+body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+main,#pair{max-width:430px;min-height:100%;margin:auto;padding:calc(env(safe-area-inset-top) + 14px) 20px calc(env(safe-area-inset-bottom) + 18px);display:flex;flex-direction:column;gap:16px}
+button{font:inherit;color:inherit;background:var(--key);border:0;border-radius:16px;min-height:54px;touch-action:none;display:grid;place-items:center}
+button.on,button:active{background:var(--down)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.bar{display:flex;align-items:center;justify-content:space-between}
+#state{color:var(--soft);font-size:15px}#state.bad{color:var(--hot)}
+#state{text-align:center;margin:-6px 0}.row{display:grid;gap:8px}.five{grid-template-columns:repeat(5,1fr)}
+main button,main input{box-shadow:inset 0 1px 0 #ffffff12,0 2px 6px #0000004d}
+.seg{display:flex;gap:4px;padding:4px;border-radius:28px;background:#0f1115}
+.seg button{background:none;box-shadow:none;color:var(--soft);min-height:44px;min-width:64px;padding:0 14px;border-radius:22px;font-size:15px;touch-action:manipulation}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#swipe{position:relative;overflow:hidden}#swipe>*{grid-area:1/1;pointer-events:none}#arrow{width:88px;height:88px;color:var(--hot);opacity:0;transition:opacity .25s}#arrow.go{opacity:1;transition:none}#swipe.used #hint{opacity:0}#hint{transition:opacity .2s}
+#dot{position:absolute;left:-40px;top:-40px;width:80px;height:80px;border-radius:50%;background:radial-gradient(circle,#ffffff40,#fff0 70%);opacity:0;transition:opacity .2s}#swipe.on #dot{opacity:1}
+.round{display:flex;justify-content:space-evenly}.round button{width:68px;height:68px;border-radius:50%}
+.vol{display:grid;grid-template-columns:repeat(3,1fr);border-radius:28px;overflow:hidden;background:var(--key);box-shadow:inset 0 1px 0 #ffffff12,0 2px 6px #0000004d}
+.vol button{background:none;box-shadow:none;border-radius:0;font-weight:500}.vol button+button{border-left:1px solid #ffffff14}.vol button.on{background:var(--down)}
+#swipe{width:100%;height:min(90vw,340px,42vh);margin:auto;border-radius:32px;background:radial-gradient(circle at 50% 35%,#303642,#20242c);box-shadow:inset 0 1px 0 #ffffff14;display:grid;place-items:center;text-align:center;line-height:1.6;color:var(--soft);font-size:15px;touch-action:none}#swipe.on{background:radial-gradient(circle at 50% 35%,#3a414f,#262b34)}#swipe span{pointer-events:none}
+.bar>button{width:54px;border-radius:50%}
+.pad{position:relative;width:min(74vw,290px,38vh);aspect-ratio:1;margin:auto;border-radius:50%;background:radial-gradient(circle at 50% 35%,#303642,#20242c);box-shadow:inset 0 1px 0 #ffffff14,0 6px 20px #00000059}
+.pad button{position:absolute;background:none;box-shadow:none;width:34%;height:34%;border-radius:50%}
+.pad button.on{background:var(--down)}
+.pad [data-k=up]{top:0;left:33%}.pad [data-k=down]{bottom:0;left:33%}.pad [data-k=left]{left:0;top:33%}.pad [data-k=right]{right:0;top:33%}
+.pad #ok{left:33%;top:33%;background:var(--ink);color:var(--bg);font-weight:600}.pad #ok.on{background:var(--hot)}
+form{display:flex;gap:10px}input{flex:1;min-width:0;font:inherit;color:inherit;background:var(--key);border:0;border-radius:16px;padding:0 16px;min-height:54px;user-select:text;-webkit-user-select:text}
+form button{padding:0 18px;touch-action:manipulation}
+#apps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#apps button{touch-action:manipulation;padding:0;overflow:hidden;aspect-ratio:16/9;min-height:0;font-size:13px}
+#apps img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+#pair{justify-content:center}#pair h1{font-size:28px;margin:0}#pair p{margin:0;color:var(--soft);line-height:1.45}#pair input{text-align:center;font-size:26px;letter-spacing:.2em}
+#pair #start{background:var(--ink);color:var(--bg);font-weight:600;touch-action:manipulation}
+</style></head><body>
+<section id="pair" hidden><h1>Pair with your TV</h1><p id="msg">The TV will show a six-digit code. You only do this once on this phone.</p>
+<button id="start">Show the code</button>
+<form id="finish" hidden><input id="code" aria-label="Code from the TV" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000000"><button>Pair</button></form></section>
+<main id="remote" hidden>
+<div class="bar"><button data-k="power" data-h="powermenu" aria-label="Power, hold for the power menu"><svg viewBox="0 0 24 24"><path d="M12 3v9M6.5 6.5a8 8 0 1 0 11 0"/></svg></button><div class="seg" role="group" aria-label="Control style"><button id="useKeys" aria-label="Arrow buttons"><svg viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg></button><button id="useSwipe" aria-label="Swipe pad"><svg viewBox="0 0 24 24"><path d="M9 14V5.5a1.75 1.75 0 0 1 3.5 0V11l5 1.2a2.5 2.5 0 0 1 1.9 2.8l-.6 3.6A3 3 0 0 1 15.800 21h-3.300a4 4 0 0 1-3.100-1.500L5.500 14.700a1.600 1.600 0 0 1 2.400-2.100zM4 5h2M15.500 5h2"/></svg></button></div><button data-k="settings" aria-label="TV settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button></div>
+<span id="state" role="status">Connecting</span>
+<div class="pad" id="pad"><button data-k="up" data-r aria-label="Up"><svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button><button data-k="left" data-r aria-label="Left"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button><button id="ok" data-k="ok" data-h="hold" aria-label="OK, hold for options">OK</button><button data-k="right" data-r aria-label="Right"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button data-k="down" data-r aria-label="Down"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button></div>
+<div id="swipe" hidden aria-label="Swipe to move, tap for OK, hold for options"><span id="hint">Swipe to move, tap for OK<br>Swipe and hold to keep going</span><svg id="arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg><i id="dot"></i></div>
+<div class="round"><button data-k="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></button><button data-k="home" aria-label="Home"><svg viewBox="0 0 24 24"><path d="m4 11 8-7 8 7M6 9.5V20h12V9.5"/></svg></button></div>
+<div class="vol"><button data-k="voldown" data-r aria-label="Volume down">Vol −</button><button data-k="mute" aria-label="Mute"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9.5l5 5M22 9.5l-5 5"/></svg></button><button data-k="volup" data-r aria-label="Volume up">Vol +</button></div>
+<div class="row five"><button data-k="previous" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5 9 12l10 7z"/></svg></button><button data-k="rewind" aria-label="Rewind"><svg viewBox="0 0 24 24"><path d="m11 6-7 6 7 6zM20 6l-7 6 7 6z"/></svg></button><button data-k="play" aria-label="Play or pause"><svg viewBox="0 0 24 24"><path d="m4 5 9 7-9 7zM17 5v14M21 5v14"/></svg></button><button data-k="forward" aria-label="Fast forward"><svg viewBox="0 0 24 24"><path d="m4 6 7 6-7 6zM13 6l7 6-7 6z"/></svg></button><button data-k="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M18 5v14M5 5l10 7-10 7z"/></svg></button></div>
+<form id="type"><input id="text" aria-label="Text for the TV" placeholder="Type on the TV" autocomplete="off" enterkeyhint="send"><button>Send</button></form>
+<div id="apps"></div></main>
+<script>
+const $=id=>document.getElementById(id);let token=null;try{token=localStorage.token||null}catch(e){}
+let note=0;
+function state(t,bad){$('state').textContent=t;$('state').className=bad?'bad':''}
+function flash(t,fine){state(t,!fine);clearTimeout(note);note=setTimeout(()=>{note=0;state('Connected')},3000)}
+async function call(path,body){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),4000),h={'X-Clicker':'1'};if(token)h.Authorization='Bearer '+token;
+  try{const r=await fetch(path,{method:body?'POST':'GET',headers:h,body:body&&JSON.stringify(body),signal:c.signal});
+    if(r.status===401){token=null;try{localStorage.removeItem('token')}catch(e){}show()}return r}
+  finally{clearTimeout(t)}}
+let busy=false,next=null;
+// One press in flight, a few waiting, so quick taps arrive in order.
+async function press(k){
+  if(busy){if(!next)next=[];if(next.length<4)next.push(k);return}
+  busy=true;
+  try{const r=await call('/key',{key:k});if(r.ok){const j=await r.json();if(!j.ok)flash(k==='hold'?'No options here':'The TV ignored that');else if(/^(vol|mute)/.test(k)){flash(j.volume?'Volume '+j.volume:'Muted',true)}else if(!note)state('Connected')}}
+  catch(e){state('Can’t reach the TV',true)}
+  busy=false;if(next&&next.length)press(next.shift())}
+// The TV does the repeating: say when a hold starts, renew it, say when it ends.
+function holder(){let id=null,k,t;const send=on=>call('/hold',{key:k,id,on}).catch(()=>{});
+  return{start(key){this.stop();k=key;id=Date.now()+'-'+Math.random();send(true);t=setInterval(()=>send(true),250)},
+    stop(){clearInterval(t);if(id){send(false);id=null}}}}
+// data-r repeats while held. data-h does something else when held, so its tap waits for release.
+document.querySelectorAll('[data-k]').forEach(b=>{let t,tap=false;const hold=holder();const k=b.dataset.k,h=b.dataset.h,rep='r'in b.dataset;
+  const stop=()=>{clearTimeout(t);hold.stop();tap=false;b.classList.remove('on')};
+  b.addEventListener('pointerdown',e=>{e.preventDefault();stop();b.setPointerCapture(e.pointerId);b.classList.add('on');
+    if(h){tap=true;t=setTimeout(()=>{stop();press(h)},550)}
+    else{press(k);if(rep)t=setTimeout(()=>hold.start(k),380)}});
+  b.addEventListener('pointerup',()=>{const go=tap;stop();if(go)press(k)});
+  ['pointercancel','lostpointercapture'].forEach(n=>b.addEventListener(n,stop));addEventListener('blur',stop);document.addEventListener('visibilitychange',stop);
+  b.addEventListener('click',e=>{if(e.detail===0)press(k)})});
+// Swipe pad: one swipe is one arrow press, sent as soon as the direction is clear. Keep the finger down and the TV
+// repeats it. Turning mid-swipe starts the new direction. A still finger is OK, or Options when held.
+const START=26,TURN=48,STILL=12;
+let swipe=false;try{swipe=localStorage.swipe==='1'}catch(e){}
+{const p=$('swipe'),hold=holder(),turn={right:0,down:90,left:180,up:270};let x,y,t,id=null,dir,still;
+ const end=()=>{clearTimeout(t);hold.stop();id=null;p.classList.remove('on');$('arrow').classList.remove('go')};
+ const dot=e=>{const b=p.getBoundingClientRect();$('dot').style.transform=`translate(${e.clientX-b.left}px,${e.clientY-b.top}px)`};
+ p.addEventListener('pointerdown',e=>{if(id!==null)return;e.preventDefault();id=e.pointerId;p.setPointerCapture(id);x=e.clientX;y=e.clientY;dir=null;still=true;dot(e);p.classList.add('on');t=setTimeout(()=>{end();press('hold')},550)});
+ p.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;dot(e);const dx=e.clientX-x,dy=e.clientY-y,ax=Math.abs(dx),ay=Math.abs(dy),far=Math.max(ax,ay);
+  if(still&&Math.hypot(dx,dy)>STILL){still=false;clearTimeout(t)}
+  const to=ax>ay?(dx>0?'right':'left'):(dy>0?'down':'up');
+  if(to===dir){x=e.clientX;y=e.clientY;return} // measure a turn from the furthest point reached
+  if(far<(dir?TURN:START)||far<1.3*Math.min(ax,ay))return;
+  dir=to;x=e.clientX;y=e.clientY;clearTimeout(t);hold.stop();press(to);t=setTimeout(()=>hold.start(to),420);
+  p.classList.add('used');const a=$('arrow');a.style.transform=`rotate(${turn[to]}deg)`;a.classList.add('go')});
+ p.addEventListener('pointerup',e=>{if(e.pointerId!==id)return;const tap=still;end();if(tap)press('ok')});
+ p.addEventListener('pointercancel',end);p.addEventListener('lostpointercapture',end);addEventListener('blur',end);document.addEventListener('visibilitychange',end)}
+function mode(){$('pad').hidden=swipe;$('swipe').hidden=!swipe;$('useKeys').setAttribute('aria-pressed',!swipe);$('useSwipe').setAttribute('aria-pressed',swipe)}
+for(const[b,v]of[['useKeys',false],['useSwipe',true]])$(b).onclick=()=>{swipe=v;try{localStorage.swipe=v?'1':'0'}catch(e){}mode()};mode();
+$('type').onsubmit=async e=>{e.preventDefault();try{const r=await call('/text',{text:$('text').value,enter:true});if(r.ok){if((await r.json()).ok){$('text').value='';$('text').blur()}else flash('Select a text box on the TV first')}}catch(x){state('Can’t reach the TV',true)}};
+$('start').onclick=async()=>{try{const r=await call('/pair/start',{});if(r.ok){$('start').textContent='Show it again';$('finish').hidden=false;$('code').focus()}}catch(e){$('msg').textContent='Can’t reach the TV. Check that this phone is on the same Wi-Fi.'}};
+$('finish').onsubmit=async e=>{e.preventDefault();try{const r=await call('/pair/finish',{code:$('code').value.replace(/\D/g,'')});if(r.ok){token=(await r.json()).token;try{localStorage.token=token}catch(x){}$('code').value='';show()}else{$('msg').textContent='That code didn’t work. After five tries, wait two minutes for a new one.';$('code').value=''}}catch(x){$('msg').textContent='Can’t reach the TV. Try again.'}};
+async function ping(){if(!token||document.hidden)return;try{const r=await call('/ping');if(r.ok){if(!note)state('Connected');if(!$('apps').children.length)loadApps()}}catch(e){state('Can’t reach the TV',true)}}
+let loading=false;
+async function loadApps(){if(loading)return;loading=true;try{const r=await call('/apps');if(!r.ok)return;const first=['com.google.android.youtube.tv','com.netflix.ninja','com.amazon.amazonvideo.livingroom','in.startv.hotstar','com.google.android.youtube.tvkids'];
+  const rank=p=>{const i=first.indexOf(p);return i<0?99:i};const list=(await r.json()).sort((a,b)=>rank(a.pkg)-rank(b.pkg));$('apps').textContent='';
+  const made=list.map(a=>{const b=document.createElement('button');b.textContent=a.name;b.setAttribute('aria-label','Open '+a.name);b.onclick=async()=>{try{const r=await call('/open',{pkg:a.pkg});if(r.ok&&!(await r.json()).ok)flash('Couldn’t open '+a.name)}catch(e){state('Can’t reach the TV',true)}};$('apps').append(b);return[a,b]});
+  for(const[a,b]of made){try{const r=await call('/banner/'+a.pkg);if(!r.ok)continue;const im=new Image();im.alt='';im.src=URL.createObjectURL(await r.blob());await im.decode();b.replaceChildren(im)}catch(e){}}}catch(e){}finally{loading=false}}
+function show(){$('pair').hidden=!!token;$('remote').hidden=!token;if(token)ping()}
+document.addEventListener('visibilitychange',ping);addEventListener('online',ping);setInterval(ping,5000);
+if(token)show();else call('/ping').then(r=>{if(r.ok){token='cookie';show()}}).catch(()=>show());
+</script></body></html>
