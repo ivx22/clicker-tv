@@ -40,7 +40,13 @@ Needs Android 13 or newer, and a computer with [adb](https://developer.android.c
 
 6. Open **Clicker** on the TV. It shows the address for your phones, like `http://192.168.0.5:8765`.
 
-Tip: reserve the TV's address in your router (Static DHCP), or the saved page stops working if the address changes. You can turn Wireless debugging off again afterwards.
+You can turn Wireless debugging off again afterwards.
+
+> **Tip: reserve the TV's address in your router.** Routers can give the TV a different address after a restart, and then the page saved on your phone stops opening. To keep it the same:
+>
+> 1. Open your router's settings page and find **Static DHCP**, **DHCP reservation** or **Address reservation**, usually under LAN or DHCP.
+> 2. Pick the TV from the list of connected devices, or type in its MAC address (on the TV: Settings › Network & Internet › your Wi-Fi).
+> 3. Give it the address Clicker shows now, and save.
 
 ### 2. On an iPhone or iPad
 

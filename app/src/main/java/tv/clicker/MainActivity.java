@@ -17,7 +17,7 @@ import java.net.Inet4Address;
 
 /** Shows the address to open on a phone. */
 public final class MainActivity extends Activity {
-    private TextView text;
+    private TextView text, tip;
     private Button forget;
 
     @Override protected void onCreate(Bundle b) {
@@ -37,6 +37,13 @@ public final class MainActivity extends Activity {
         forget.setOnClickListener(v -> { if (RemoteService.live != null) RemoteService.live.forgetPhones(); refresh(); });
         l.addView(text);
         l.addView(forget, new LinearLayout.LayoutParams(-2, -2));
+        tip = new TextView(this);
+        tip.setText("Tip: reserve this address for the TV in your router (often called Static DHCP),\nso the page saved on your phone keeps working.");
+        tip.setTextColor(Color.rgb(165, 168, 177));
+        tip.setTextSize(16);
+        tip.setGravity(Gravity.CENTER);
+        tip.setPadding(0, 60, 0, 0);
+        l.addView(tip);
         setContentView(l);
     }
 
@@ -49,6 +56,7 @@ public final class MainActivity extends Activity {
         else if (ip == null) text.setText("Connect the TV to your home network first");
         else text.setText("On your phone, open\n\nhttp://" + ip + ":" + RemoteService.PORT + "\n\nPaired: " + s.phones());
         forget.setEnabled(s != null && s.phones() > 0);
+        tip.setVisibility(s != null && ip != null ? android.view.View.VISIBLE : android.view.View.GONE);
     }
 
     /** Skips VPNs: phones can't reach a VPN's address. */
