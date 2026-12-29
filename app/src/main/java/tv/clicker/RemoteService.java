@@ -48,7 +48,7 @@ public final class RemoteService extends AccessibilityService {
     private TextView codeView;
     private Volume volume;
     private final Repeater repeater = new Repeater(this::key);
-    private android.widget.LinearLayout volumeView;
+    private VolumeView volumeView;
     private final Runnable hideVolume = this::hideVolume;
 
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("clicker", MODE_PRIVATE); }
@@ -304,33 +304,17 @@ public final class RemoteService extends AccessibilityService {
         int now = volume.shown();
         if (volumeView == null) {
             float d = getResources().getDisplayMetrics().density;
-            android.widget.LinearLayout l = new android.widget.LinearLayout(this);
-            l.setGravity(Gravity.CENTER_VERTICAL);
-            l.setPadding((int) (20 * d), (int) (12 * d), (int) (20 * d), (int) (12 * d));
-            android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
-            bg.setColor(Color.argb(235, 23, 25, 31));
-            bg.setCornerRadius(24 * d);
-            l.setBackground(bg);
-            android.widget.ProgressBar bar = new android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-            bar.setMax(Volume.MAX);
-            bar.setProgressTintList(android.content.res.ColorStateList.valueOf(Color.rgb(255, 122, 69)));
-            l.addView(bar, new android.widget.LinearLayout.LayoutParams((int) (220 * d), (int) (12 * d)));
-            TextView t = new TextView(this);
-            t.setTextColor(Color.rgb(242, 239, 233));
-            t.setTextSize(18);
-            t.setGravity(Gravity.END);
-            l.addView(t, new android.widget.LinearLayout.LayoutParams((int) (70 * d), -2));
-            WindowManager.LayoutParams p = new WindowManager.LayoutParams(-2, -2,
+            VolumeView v = new VolumeView(this);
+            WindowManager.LayoutParams p = new WindowManager.LayoutParams((int) (VolumeView.WIDTH * d), (int) (VolumeView.HEIGHT * d),
                     WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
                     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
                     PixelFormat.TRANSLUCENT);
-            p.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
-            p.y = (int) (32 * d);
-            getSystemService(WindowManager.class).addView(l, p);
-            volumeView = l;
+            p.gravity = Gravity.END | Gravity.CENTER_VERTICAL;
+            p.x = (int) (32 * d);
+            getSystemService(WindowManager.class).addView(v, p);
+            volumeView = v;
         }
-        ((android.widget.ProgressBar) volumeView.getChildAt(0)).setProgress(now);
-        ((TextView) volumeView.getChildAt(1)).setText(now == 0 ? "Mute" : String.valueOf(now));
+        volumeView.show(now);
         main.removeCallbacks(hideVolume);
         main.postDelayed(hideVolume, 2000);
     }

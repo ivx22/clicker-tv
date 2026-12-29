@@ -6,7 +6,7 @@ import android.util.Log;
 
 /**
  * Turns down everything the Chromecast plays. Over HDMI it always sends full volume and asks the TV set to
- * do the rest over CEC, which does nothing when the set has CEC off, so this lowers the sound itself.
+ * do the rest over CEC, and the system's own volume stays locked even with CEC off, so this lowers the sound itself.
  */
 final class Volume {
     static final int MAX = 20;
@@ -17,7 +17,9 @@ final class Volume {
 
     Volume(SharedPreferences prefs) {
         this.prefs = prefs;
-        level = Math.max(0, Math.min(MAX, prefs.getInt("volume", MAX)));
+        int saved = prefs.getInt("volume", MAX);
+        if (prefs.contains("level")) saved = Math.round(prefs.getInt("level", 25) * MAX / 25f); // briefly had 25 steps
+        level = Math.max(0, Math.min(MAX, saved));
         muted = prefs.getBoolean("muted", false);
         apply();
     }
@@ -38,7 +40,7 @@ final class Volume {
     synchronized void release() { if (fx != null) fx.release(); fx = null; }
 
     private boolean apply() {
-        prefs.edit().putInt("volume", level).putBoolean("muted", muted).apply();
+        prefs.edit().putInt("volume", level).remove("level").putBoolean("muted", muted).apply();
         for (int attempt = 0; attempt < 2; attempt++) {
             try {
                 if (fx == null) {
